@@ -30,7 +30,11 @@ EXPOSE 8080
 # once the container is listening, so doing migrations here is fine for a
 # single-instance / low-concurrency deployment. For multiple instances,
 # move `migrate` into a separate CI/CD or Cloud Run Job step instead.
+# The Supabase "alerts" database (alert store, plus the AWS snapshot table) is migrated too, and
+# copy_to_supabase creates any missing table there and copies existing local rows (idempotent).
+# A failure here must not stop the container: the app falls back to the local database.
 CMD python manage.py migrate --noinput && \
+    ( [ -z "$DATABASE_URL" ] || ( python manage.py migrate --database alerts --noinput && python manage.py copy_to_supabase ) || echo "WARNING: Supabase setup failed - AWS snapshots use the local database" ) && \
     exec gunicorn backend_project.wsgi:application \
         --bind 0.0.0.0:${PORT} \
         --workers 2 \

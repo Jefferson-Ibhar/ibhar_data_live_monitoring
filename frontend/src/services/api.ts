@@ -13,7 +13,9 @@ import type {
   DashboardMetrics,
   HospitalIntegrationTrend,
   LiveDashboard,
-  LiveHospital
+  LiveHospital,
+  SubscriptionsResponse,
+  SubscriptionAlertDto
 } from '../types';
 
 
@@ -454,6 +456,22 @@ export const apiService = {
         'Accept': 'application/json',
       }
     });
+  },
+
+  /**
+   * Third-party service subscriptions (Gupshup, Zoho Mail, Microsoft Teams, Read.ai)
+   */
+  async getSubscriptions(): Promise<SubscriptionsResponse | null> {
+    return await fetchFromBackend<SubscriptionsResponse>('/subscriptions/');
+  },
+
+  async getSubscriptionAlerts(): Promise<SubscriptionAlertDto[]> {
+    const res = await fetchFromBackend<{ success: boolean; alerts: SubscriptionAlertDto[] }>('/subscriptions/alerts/');
+    return res && res.success !== false && Array.isArray(res.alerts) ? res.alerts : [];
+  },
+
+  async refreshSubscriptions(): Promise<SubscriptionsResponse | null> {
+    return await fetchFromBackend<SubscriptionsResponse>('/subscriptions/refresh/', { method: 'POST' });
   }
 };
 

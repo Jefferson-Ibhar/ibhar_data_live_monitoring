@@ -66,10 +66,10 @@ export const NotificationsPage: React.FC = () => {
               </span>
 
               <Link
-                to={`/hospitals/${item.hospitalId}`}
+                to={item.category === 'subscription' ? '/subscriptions' : `/hospitals/${item.hospitalId}`}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/80 dark:bg-night-cardElevated text-textLight-heading dark:text-textNight-heading hover:bg-lightAccent-peach/30 dark:hover:bg-nightAccent-peach/30 transition-all shadow-sm"
               >
-                <span>View Hospital & Queries</span>
+                <span>{item.category === 'subscription' ? 'View Subscription' : 'View Hospital & Queries'}</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             </div>

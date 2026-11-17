@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 def is_real_mode() -> bool:
-    mode = getattr(settings, "AWS_COST_MODE", "mock").strip().lower()
+    mode = getattr(settings, "AWS_COST_MODE", "real").strip().lower()
     return mode in ("real", "aws", "production")
 
 
@@ -24,7 +24,7 @@ def dashboard_page_view(request):
     """
     Renders the AWS Cost & Telemetry Dashboard HTML page.
     """
-    mode = getattr(settings, "AWS_COST_MODE", "mock").lower()
+    mode = getattr(settings, "AWS_COST_MODE", "real").lower()
     is_mock = not is_real_mode()
     context = {
         "is_mock": is_mock,

@@ -8,7 +8,8 @@ import {
   HelpCircle,
   ChevronRight,
   Sparkles,
-  Coins
+  Coins,
+  CreditCard
 } from 'lucide-react';
 
 export const MorePage: React.FC = () => {
@@ -17,6 +18,7 @@ export const MorePage: React.FC = () => {
       title: 'SYSTEM CONFIGURATION',
       items: [
         { name: 'AWS Cost & Infrastructure Telemetry', path: '/aws-costs', icon: Coins, desc: 'Hourly burn rates, service expenditures, running EC2/Lambda & compute health' },
+        { name: 'Subscription Services', path: '/subscription-settings', icon: CreditCard, desc: 'Choose services to monitor (SMS, email, Teams, AI tools...), enter API credentials & set alert rules' },
         { name: 'Notification & Escalation Settings', path: '/notification-settings', icon: Bell, desc: 'SMS, WhatsApp, Email & Slack alert triggers' },
         { name: 'Refresh Settings', path: '/refresh-settings', icon: RefreshCw, desc: 'Configure dynamic live telemetry sync frequency (5m - 120m)' },
         { name: 'Hospital Refresh Rate', path: '/hospital-refresh-rate', icon: Sparkles, desc: 'Customize healthy, delayed & critical conditional thresholds per hospital' },

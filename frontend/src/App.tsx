@@ -18,6 +18,8 @@ import { AnalyticsPage } from './pages/Analytics/AnalyticsPage';
 import { HospitalComparisonPage } from './pages/HospitalComparison/HospitalComparisonPage';
 import { IntegrationHealthPage } from './pages/IntegrationHealth/IntegrationHealthPage';
 import { AwsCostsPage } from './pages/AwsCosts/AwsCostsPage';
+import { SubscriptionsPage } from './pages/Subscriptions/SubscriptionsPage';
+import { SubscriptionSettingsPage } from './pages/SubscriptionSettings/SubscriptionSettingsPage';
 import { NotificationsPage } from './pages/Notifications/NotificationsPage';
 import { MorePage } from './pages/More/MorePage';
 import { ProfilePage } from './pages/Profile/ProfilePage';
@@ -47,6 +49,8 @@ export const App: React.FC = () => {
               <Route path="alerts" element={<AlertsPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="aws-costs" element={<AwsCostsPage />} />
+              <Route path="subscriptions" element={<SubscriptionsPage />} />
+              <Route path="subscription-settings" element={<SubscriptionSettingsPage />} />
               <Route path="integration-health" element={<IntegrationHealthPage />} />
               <Route path="comparison" element={<HospitalComparisonPage />} />
               <Route path="notifications" element={<NotificationsPage />} />

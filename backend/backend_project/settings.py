@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'hospitals',
     'aws_costs',
     'alert_store',
+    'subscriptions',
 ]
 
 MIDDLEWARE = [
@@ -124,10 +125,19 @@ if _db_url and not IS_TESTING:
         'PASSWORD': unquote(_db_url.password or ''),
         'HOST': _db_url.hostname or 'localhost',
         'PORT': str(_db_url.port or 5432),
-        'OPTIONS': {'sslmode': os.getenv('DB_SSLMODE', 'require')},
+        # connect_timeout: an unreachable Supabase must fail fast, not hang requests.
+        'OPTIONS': {'sslmode': os.getenv('DB_SSLMODE', 'require'), 'connect_timeout': 5},
     }
 
 DATABASE_ROUTERS = ['alert_store.routers.AlertStoreRouter']
+
+# Extra apps whose tables live in the Supabase "alerts" database (same database and schema as
+# live_alerts) so they survive container restarts - SQLite on Cloud Run is wiped on every deploy.
+# Comma-separated, allowed values: aws_costs, subscriptions. Default: both (AWS snapshots, subscription services).
+# Set SUPABASE_APPS= (empty) to keep everything local. While Supabase is unreachable, or its tables
+# are missing, these apps automatically fall back to the local database (see alert_store/routers.py).
+_supabase_apps_raw = os.getenv('SUPABASE_APPS')
+SUPABASE_APPS = [a.strip() for a in (_supabase_apps_raw if _supabase_apps_raw is not None else 'aws_costs,subscriptions').split(',') if a.strip()]
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -178,6 +188,11 @@ SPECTACULAR_SETTINGS = {
 }
 
 # CORS settings
+from corsheaders.defaults import default_headers
+
+# The Subscriptions settings send the admin key in this header (see subscriptions/views.py).
+CORS_ALLOW_HEADERS = list(default_headers) + ['x-admin-key']
+
 CORS_ALLOWED_ORIGINS = [orig.strip() for orig in os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',') if orig.strip()]
 
 # Live Hospital Monitoring External REST API Configuration (loaded from .env)
@@ -187,7 +202,7 @@ LIVE_SYNC_HOSPITAL_CODES = [c.strip() for c in os.getenv('LIVE_SYNC_HOSPITAL_COD
 LIVE_SYNC_EXPECTED_INTERVAL_MINUTES = int(os.getenv('LIVE_SYNC_EXPECTED_INTERVAL_MINUTES', '30'))
 
 # AWS Cost & Usage Dashboard Settings
-AWS_COST_MODE = os.getenv('AWS_COST_MODE', 'real' if os.getenv('AWS_ACCESS_KEY_ID') else 'mock')
+AWS_COST_MODE = os.getenv('AWS_COST_MODE', 'real')
 AWS_REGION = os.getenv('AWS_REGION', 'ap-south-1')
 AWS_COST_CACHE_TTL_HOURLY = int(os.getenv('AWS_COST_CACHE_TTL_HOURLY', '900'))
 AWS_COST_CACHE_TTL_DAILY = int(os.getenv('AWS_COST_CACHE_TTL_DAILY', '21600'))

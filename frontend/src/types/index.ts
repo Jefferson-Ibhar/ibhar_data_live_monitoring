@@ -294,3 +294,98 @@ export interface LiveDashboard {
   hospital_count: number;
 }
 
+
+// ---- Third-party service subscriptions ----
+export type SubscriptionSeverity = 'ok' | 'unknown' | 'warning' | 'critical' | 'expired';
+
+export interface CredentialFieldStatus {
+  name: string;
+  label: string;
+  secret: boolean;
+  required: boolean;
+  set: boolean;
+  from_env: boolean;
+  value: string; // only filled for non-secret fields; secrets are never returned
+}
+
+export interface ServiceSubscription {
+  service: string;
+  display_name: string;
+  vendor_url: string;
+  provider: string;
+  provider_label: string;
+  category: string;
+  category_label: string;
+  is_monitored: boolean;
+  credentials: { fields: CredentialFieldStatus[]; unreadable: boolean };
+  source: 'api' | 'manual';
+  api_supported: boolean;
+  plan: string;
+  expires_at: string | null;
+  balance: number | null;
+  balance_unit: string;
+  seats_total: number | null;
+  seats_used: number | null;
+  notes: string;
+  thresholds: {
+    expiry_warning_days: number;
+    expiry_critical_days: number;
+    alert_repeat_hours: number;
+    balance_warning: number | null;
+    balance_critical: number | null;
+    runway_warning_days: number;
+    runway_critical_days: number;
+  };
+  last_checked_at: string | null;
+  last_status: 'ok' | 'error' | 'manual';
+  last_error: string;
+  severity: SubscriptionSeverity;
+  reasons: string[];
+  days_left: number | null;
+  burn_rate_per_day: number | null;
+  runway_days: number | null;
+}
+
+export interface SubscriptionsResponse {
+  success: boolean;
+  data: ServiceSubscription[];
+  summary: { counts: Record<SubscriptionSeverity, number>; needs_attention: number };
+}
+
+export interface SubscriptionAlertDto {
+  id: string;
+  service: string;
+  display_name: string;
+  severity: 'WARNING' | 'CRITICAL';
+  kind: string;
+  title: string;
+  message: string;
+  category: 'subscription';
+  timestamp: string;
+}
+
+export interface CatalogField {
+  name: string;
+  label: string;
+  secret: boolean;
+  required: boolean;
+  placeholder: string;
+  default: string;
+  options: { value: string; label: string }[];
+}
+
+export interface CatalogProvider {
+  key: string;
+  label: string;
+  categories: string[];
+  manual: boolean;
+  note: string;
+  doc_url: string;
+  verified: boolean;
+  fields: CatalogField[];
+}
+
+export interface SubscriptionCatalog {
+  categories: { key: string; label: string }[];
+  providers: CatalogProvider[];
+}

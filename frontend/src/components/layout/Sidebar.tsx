@@ -10,7 +10,8 @@ import {
   Settings,
   Activity,
   TrendingUp,
-  Coins
+  Coins,
+  CreditCard
 } from 'lucide-react';
 import { useMonitoring } from '../../hooks/useMonitoring';
 import ibharLogo from '../../assets/IbharLogo.avif';
@@ -28,7 +29,8 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ isExpanded, setIsExpanded }) => {
-  const { unreadAlertsCount, hospitals, isBackendConnected } = useMonitoring();
+  const { unreadAlertsCount, alerts, hospitals, isBackendConnected } = useMonitoring();
+  const unreadSubscriptionAlerts = alerts.filter(a => a.category === 'subscription' && !a.isRead).length;
 
   const navItems: NavItem[] = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -37,6 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isExpanded, setIsExpanded }) =
     { name: 'Alerts', path: '/alerts', icon: BellRing, badge: unreadAlertsCount },
     { name: 'Analytics', path: '/analytics', icon: BarChart3 },
     { name: 'AWS Costs', path: '/aws-costs', icon: Coins },
+    { name: 'Subscriptions', path: '/subscriptions', icon: CreditCard, badge: unreadSubscriptionAlerts },
     { name: 'Integration Health', path: '/integration-health', icon: HeartPulse },
     { name: 'Comparison', path: '/comparison', icon: GitCompare },
     { name: 'Settings', path: '/settings', icon: Settings },

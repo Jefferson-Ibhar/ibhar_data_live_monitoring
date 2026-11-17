@@ -16,3 +16,6 @@ npm-debug.log*
 .vscode/
 .idea/
 .DS_Store
+
+# Exported AWS cost data for manual Supabase import (internal numbers)
+aws_costs/supabase_export/

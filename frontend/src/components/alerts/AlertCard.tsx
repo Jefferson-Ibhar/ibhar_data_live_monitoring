@@ -59,6 +59,44 @@ export const AlertCard: React.FC<AlertCardProps> = ({ alert, onMarkRead }) => {
   const shortError = extractConciseError(alert.message);
   const timeText = formatRelativeTime(alert.timestamp);
 
+  if (alert.category === 'subscription') {
+    const critical = alert.severity === 'CRITICAL';
+    return (
+      <Card className={`p-4 sm:p-5 transition-all duration-200 bg-white/70 dark:bg-night-card border shadow-nude-soft dark:shadow-night-soft hover:shadow-md ${critical ? 'border-red-300 dark:border-red-800' : 'border-amber-300 dark:border-amber-800'}`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="text-sm font-heading font-extrabold text-textLight-heading dark:text-textNight-heading flex items-center gap-2">
+              <span className="text-base leading-none">{critical ? '🔴' : '🟠'}</span>
+              <span>{alert.title}</span>
+            </span>
+            <p className="text-xs font-mono font-semibold text-textLight-heading dark:text-textNight-heading">{alert.message}</p>
+            <p className="text-[11px] font-sans text-textLight-muted dark:text-textNight-muted flex items-center gap-1">
+              <Clock className="w-3 h-3 text-textLight-muted dark:text-textNight-muted" />
+              <span>{timeText}</span>
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
+            {!alert.isRead && onMarkRead && (
+              <button
+                onClick={() => onMarkRead(alert.id)}
+                className="text-xs font-cute text-textLight-secondary dark:text-textNight-secondary hover:underline cursor-pointer"
+              >
+                Mark Read
+              </button>
+            )}
+            <Link
+              to="/subscriptions"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-heading font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all cursor-pointer"
+            >
+              <span>View Subscription</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card className="p-4 sm:p-5 transition-all duration-200 bg-white/70 dark:bg-night-card border border-[#EFE4DC] dark:border-[#102437] shadow-nude-soft dark:shadow-night-soft hover:shadow-md">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

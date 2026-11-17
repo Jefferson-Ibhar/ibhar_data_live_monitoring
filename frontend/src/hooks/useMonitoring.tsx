@@ -277,7 +277,8 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         dischargesRes,
         ingestionRes,
         healthRes,
-        serverAckIds
+        serverAckIds,
+        subscriptionAlertsRes
       ] = await Promise.all([
         apiService.getLiveDashboard(),
         apiService.getHospitals(),
@@ -287,7 +288,8 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         apiService.getDischarges(),
         apiService.getIngestionLogs(),
         apiService.getIntegrationHealth(dateFilters),
-        apiService.getAcknowledgedAlertIds().catch(() => [])
+        apiService.getAcknowledgedAlertIds().catch(() => []),
+        apiService.getSubscriptionAlerts().catch(() => [])
       ]);
 
       const now = new Date();
@@ -435,7 +437,26 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         });
       }
 
-      setAlerts(liveAlerts);
+      // Service subscription alerts (expiry / low balance). Stable ids, so acknowledgements stored in the
+      // shared alert store stick until the situation changes (escalation, renewal or top-up).
+      const subscriptionAlerts: Alert[] = (Array.isArray(subscriptionAlertsRes) ? subscriptionAlertsRes : []).map((a) => {
+        const isAck = serverAckSet.has(a.id);
+        return {
+          id: a.id,
+          hospitalId: 'subscriptions',
+          hospitalName: a.display_name,
+          type: a.severity === 'CRITICAL' ? 'critical' : 'warning',
+          title: a.title,
+          message: a.message,
+          timestamp: a.timestamp,
+          category: 'subscription',
+          isRead: isAck,
+          severity: a.severity,
+          status: isAck ? 'ACKNOWLEDGED' : 'ACTIVE',
+        };
+      });
+
+      setAlerts([...subscriptionAlerts, ...liveAlerts]);
       
       // Aggregate live API record counts, latency, and health scores across all hospital telemetry feeds
       if (healthRes && healthRes.data && healthRes.data.length > 0) {
@@ -575,7 +596,7 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (!saved) {
       console.error(`[Monitoring] Could not save acknowledgment for ${alertId} on the server; other screens may show it again.`);
     }
-    if (!alertId.startsWith('live-alert-')) {
+    if (!alertId.startsWith('live-alert-') && !alertId.startsWith('sub-alert-')) {
       await apiService.markAlertAsRead(alertId);
     }
   };

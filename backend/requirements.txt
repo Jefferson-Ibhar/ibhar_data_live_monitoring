@@ -16,3 +16,6 @@ whitenoise>=6.7.0
 pandas>=2.2.0
 requests>=2.31.0
 boto3>=1.34.0
+
+# Encrypted storage for service credentials entered in Settings
+cryptography>=42.0.0

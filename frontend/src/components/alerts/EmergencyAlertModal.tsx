@@ -82,6 +82,7 @@ export const EmergencyAlertModal: React.FC<EmergencyAlertModalProps> = ({
       a =>
         !acknowledgedIds.has(a.id) &&
         !a.isRead &&
+        a.category !== 'subscription' &&
         (a.severity === 'CRITICAL' || a.type === 'critical' || a.status === 'ACTIVE') &&
         isEligibleForEmergencyPopup(a)
     );
