@@ -7,6 +7,17 @@ import { useMonitoring } from '../../hooks/useMonitoring';
 import { triggerTestEmergencyAlert } from '../alerts/EmergencyAlertModal';
 import ibharLogo from '../../assets/IbharLogo.avif';
 
+// Greeting based on the current hour in IST, regardless of the viewer's own timezone.
+const getIstGreeting = (): string => {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Kolkata' }).format(new Date())
+  );
+  if (hour >= 5 && hour < 12) return 'Good morning, Admin ✨';
+  if (hour >= 12 && hour < 17) return 'Good afternoon, Admin ☀️';
+  if (hour >= 17 && hour < 21) return 'Good evening, Admin 🌆';
+  return 'Good night, Admin 🌙';
+};
+
 export const Header: React.FC = () => {
   const {
     lastUpdated,
@@ -19,6 +30,13 @@ export const Header: React.FC = () => {
   } = useMonitoring();
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [greeting, setGreeting] = useState<string>(getIstGreeting);
+
+  // Re-check every minute so the greeting flips over without a page reload.
+  useEffect(() => {
+    const id = window.setInterval(() => setGreeting(getIstGreeting()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
   const [showTestBtn, setShowTestBtn] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('ibhar_show_emergency_test_btn');
@@ -51,7 +69,7 @@ export const Header: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-0.5">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-              Good morning, Admin ✨
+              {greeting}
             </span>
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700">
               <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse-dot" />
