@@ -1,0 +1,71 @@
+/*
+ * Lives inside <header>, which is already a positioned stacking context. z-index -1 therefore means
+ * "above the header's background, below every header control and label".
+ */
+.xmas-header {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xmas-garland {
+  position: absolute;
+  top: 0;
+  width: 480px;
+  height: 92px;
+  overflow: hidden;
+}
+
+.xmas-garland svg {
+  display: block;
+}
+
+.xmas-garland--left {
+  left: 0;
+}
+
+.xmas-garland--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* The light theme needs a little less contrast against white. */
+html:not(.dark) .xmas-garland {
+  opacity: 0.92;
+}
+
+.xmas-santa-hat {
+  position: absolute;
+  left: -24px;
+  top: -15px;
+  width: 32px;
+  height: auto;
+  pointer-events: none;
+  transform: scaleX(-1) rotate(24deg);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+/* Below 1280px the controls move next to the title, so keep only the corners. */
+@media (max-width: 1279px) {
+  .xmas-garland {
+    width: 250px;
+    -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
+    mask-image: linear-gradient(90deg, #000 80%, transparent);
+  }
+}
+
+/* Header padding shrinks from 32px to 16px here. */
+@media (max-width: 1023px) {
+  .xmas-garland {
+    width: 170px;
+    height: 34px;
+  }
+
+  .xmas-santa-hat {
+    left: -15px;
+    top: -10px;
+    width: 21px;
+  }
+}

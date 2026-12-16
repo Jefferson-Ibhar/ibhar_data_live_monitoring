@@ -1,0 +1,168 @@
+/*
+ * --scene-h, --scene-w and --right-inset describe the free area under the page content and are set
+ * by useFreeSpaceFit. Everything is sized from them, so the scene scales as one picture.
+ * Absolute (not fixed) so it stays below long pages instead of scrolling behind their text.
+ */
+.ny-bottom {
+  --scene-h: 0px;
+  --scene-w: 100vw;
+  --right-inset: 0px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 64px; /* mobile navigation bar */
+  height: var(--scene-h);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+@media (min-width: 768px) {
+  .ny-bottom {
+    left: 80px; /* collapsed sidebar */
+    bottom: 0;
+  }
+}
+
+.ny-skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--scene-h) * 0.1);
+  height: calc(var(--scene-h) * 0.58);
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: auto 100%;
+}
+
+html:not(.dark) .ny-skyline {
+  opacity: 0.75;
+}
+
+/* Polished floor with a gold edge */
+.ny-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--scene-h) * 0.17);
+  border-top: 1px solid #e8bd5c;
+  background:
+    radial-gradient(60% 120% at 50% 0%, rgba(240, 196, 100, 0.4), transparent 70%),
+    linear-gradient(180deg, #2a2a4a, #0b1230 70%);
+  box-shadow: 0 -2px 14px rgba(240, 196, 100, 0.35);
+}
+
+.ny-greeting {
+  position: absolute;
+  left: 0;
+  right: var(--right-inset);
+  bottom: calc(var(--scene-h) * 0.2);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  /* Limited by height on wide screens and by width on narrow ones; leaves room for the gifts. */
+  font-size: min(calc(var(--scene-h) * 0.3), calc(var(--scene-w) * 0.043));
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Darkens the skyline behind the letters, and glows gently. */
+.ny-greeting::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -35%;
+  width: 14.5em;
+  height: 170%;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(7, 13, 36, 0.92) 45%, rgba(7, 13, 36, 0));
+}
+
+html:not(.dark) .ny-greeting::before {
+  background: radial-gradient(closest-side, rgba(255, 250, 236, 0.95) 45%, rgba(255, 250, 236, 0));
+}
+
+.ny-greeting__halo {
+  position: absolute;
+  left: 50%;
+  top: -60%;
+  width: 15em;
+  height: 220%;
+  margin-left: -7.5em;
+  background: radial-gradient(closest-side, rgba(255, 205, 105, 0.42), rgba(255, 205, 105, 0));
+  animation: ny-text-glow 5s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Back layer: the thickness of the metal letters. Front layer (::after): the polished face. */
+.ny-greeting__text {
+  position: relative;
+  color: #8a5a12;
+  text-shadow:
+    0 0.012em 0 #b07a22,
+    0 0.024em 0 #9c6a1a,
+    0 0.036em 0 #875913,
+    0 0.048em 0 #6f470d,
+    0 0.06em 0 #573608,
+    0 0.1em 0.12em rgba(0, 0, 0, 0.65);
+}
+
+.ny-greeting__text::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: linear-gradient(180deg, #fffbe8 18%, #fbdc8a 40%, #e0a63c 54%, #fff0bd 62%, #d1942c 82%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+@keyframes ny-text-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.ny-prop {
+  position: absolute;
+  width: auto;
+  height: calc(var(--scene-h) * var(--size));
+  bottom: calc(var(--scene-h) * var(--base));
+}
+
+.ny-gift { aspect-ratio: 110 / 112; }
+.ny-gift--l1 { --size: 0.5; --base: 0.06; left: calc(1.5% + var(--scene-h) * 0.1); }
+.ny-gift--l2 { --size: 0.35; --base: 0.02; left: calc(1.5% + var(--scene-h) * 0.5); }
+.ny-gift--l3 { --size: 0.25; --base: 0; left: calc(1.5% - var(--scene-h) * 0.02); }
+.ny-gift--r1 { --size: 0.5; --base: 0.06; right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.1); }
+.ny-gift--r2 { --size: 0.35; --base: 0.02; right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.5); }
+.ny-gift--r3 { --size: 0.25; --base: 0; right: calc(1.5% + var(--right-inset) - var(--scene-h) * 0.02); }
+
+.ny-star { aspect-ratio: 1; }
+.ny-star--left { --size: 0.2; --base: 0.02; left: calc(1.5% + var(--scene-h) * 0.83); }
+.ny-star--right { --size: 0.2; --base: 0.02; right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.83); }
+
+.ny-baubles { --size: 0.14; --base: 0; aspect-ratio: 120 / 62; }
+.ny-baubles--left { left: calc(1.5% + var(--scene-h) * 0.26); }
+.ny-baubles--right { right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.26); }
+
+@media (max-width: 767px) {
+  .ny-gift--l2,
+  .ny-gift--r2,
+  .ny-star,
+  .ny-baubles {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-greeting__halo {
+    animation: none;
+    opacity: 0.7;
+  }
+}

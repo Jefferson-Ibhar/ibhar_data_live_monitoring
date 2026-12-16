@@ -1,0 +1,76 @@
+.ny-particles {
+  --gold-dust: radial-gradient(circle, #fff7dc 0 20%, #f0c763 55%, rgba(214, 158, 46, 0) 100%);
+  position: fixed;
+  /* Starts just under the header's top edge so the moving layer rarely touches its backdrop blur. */
+  inset: 64px 0 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+/* Pale gold would vanish on the light theme's white page. */
+html:not(.dark) .ny-particles {
+  --gold-dust: radial-gradient(circle, #d9a63a 0 30%, #c08a25 60%, rgba(192, 138, 37, 0) 100%);
+}
+
+.ny-particle {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: var(--gold-dust);
+  animation: ny-float 48s linear infinite;
+  will-change: transform;
+}
+
+.ny-glow {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 190, 96, 0.17), rgba(236, 190, 96, 0) 68%);
+  opacity: 0;
+  animation: ny-glow 26s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.ny-glow--left { left: -10vw; bottom: -16vw; }
+.ny-glow--right { right: -12vw; top: -18vw; animation-delay: -13s; }
+
+/* Constant upward speed with a sine-shaped drift. */
+@keyframes ny-float {
+  0% { transform: translate3d(0, 102vh, 0); }
+  12.5% { transform: translate3d(calc(var(--drift) * 0.71), 89vh, 0); }
+  25% { transform: translate3d(var(--drift), 76vh, 0); }
+  37.5% { transform: translate3d(calc(var(--drift) * 0.71), 63vh, 0); }
+  50% { transform: translate3d(0, 50vh, 0); }
+  62.5% { transform: translate3d(calc(var(--drift) * -0.71), 37vh, 0); }
+  75% { transform: translate3d(calc(var(--drift) * -1), 24vh, 0); }
+  87.5% { transform: translate3d(calc(var(--drift) * -0.71), 11vh, 0); }
+  100% { transform: translate3d(0, -2vh, 0); }
+}
+
+@keyframes ny-glow {
+  0%, 45%, 100% { opacity: 0; }
+  22% { opacity: 1; }
+}
+
+@media (max-width: 1024px) {
+  .ny-particle:nth-child(3n) { display: none; }
+}
+
+@media (max-width: 640px) {
+  .ny-particle:nth-child(2n) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-particle {
+    animation: none;
+    transform: translateY(var(--rest));
+  }
+
+  .ny-glow {
+    animation: none;
+    opacity: 0.5;
+  }
+}

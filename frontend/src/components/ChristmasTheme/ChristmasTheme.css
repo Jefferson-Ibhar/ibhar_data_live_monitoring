@@ -1,0 +1,18 @@
+.xmas-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(214, 230, 248, 0.5), rgba(255, 255, 255, 0) 45%, rgba(190, 214, 242, 0.55));
+}
+
+.dark .xmas-sky {
+  background:
+    radial-gradient(60% 50% at 78% 0%, rgba(44, 84, 150, 0.35), transparent 70%),
+    radial-gradient(70% 55% at 15% 100%, rgba(38, 78, 140, 0.4), transparent 72%),
+    linear-gradient(180deg, rgba(9, 22, 52, 0.9), rgba(14, 34, 74, 0.8));
+}
+
+html:not(.dark) .xmas-sky .xmas-lights {
+  display: none;
+}

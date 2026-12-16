@@ -1,0 +1,80 @@
+/*
+ * --scene-h is the free height under the page content, set by ChristmasBottomDecor. Everything in
+ * the scene is sized from it, so the whole landscape scales as one picture.
+ * Absolute (not fixed) so it stays below long pages instead of scrolling behind their text.
+ */
+.xmas-bottom {
+  --scene-h: 0px;
+  --right-inset: 0px; /* width of a right-hand column the trees stand beside */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 64px; /* mobile navigation bar */
+  height: var(--scene-h);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+@media (min-width: 768px) {
+  .xmas-bottom {
+    left: 80px; /* collapsed sidebar */
+    bottom: 0;
+  }
+}
+
+.xmas-defs {
+  position: absolute;
+}
+
+.xmas-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.xmas-hills--back {
+  height: calc(var(--scene-h) * 0.44);
+}
+
+.xmas-hills--front {
+  height: calc(var(--scene-h) * 0.29);
+}
+
+.xmas-prop {
+  position: absolute;
+  width: auto;
+  height: calc(var(--scene-h) * var(--size));
+  bottom: calc(var(--scene-h) * var(--base));
+}
+
+.xmas-snowman { --size: 0.9; --base: 0.03; left: 1.2%; aspect-ratio: 220 / 280; }
+
+.xmas-tree { aspect-ratio: 160 / 240; }
+.xmas-tree svg { display: block; width: 100%; height: 100%; }
+.xmas-tree--left { --size: 0.8; --base: 0.12; left: calc(1.2% + var(--scene-h) * 0.68); }
+.xmas-tree--right { --size: 0.96; --base: 0.02; right: calc(2% + var(--right-inset)); }
+.xmas-tree--right-back { --size: 0.66; --base: 0.16; right: calc(2% + var(--right-inset) + var(--scene-h) * 0.55); }
+
+/* Undecorated trees fade into the distance. */
+.xmas-tree--far-1 { --size: 0.36; --base: 0.31; left: 27%; opacity: 0.8; }
+.xmas-tree--far-2 { --size: 0.27; --base: 0.31; left: 30.5%; opacity: 0.65; }
+.xmas-tree--far-3 { --size: 0.34; --base: 0.32; left: 61%; opacity: 0.8; }
+.xmas-tree--far-4 { --size: 0.25; --base: 0.32; left: 58.5%; opacity: 0.6; }
+
+.xmas-gift { aspect-ratio: 110 / 112; }
+.xmas-gift--left-1 { --size: 0.25; --base: 0.06; left: calc(1.2% + var(--scene-h) * 0.72); }
+.xmas-gift--left-2 { --size: 0.19; --base: 0.02; left: calc(1.2% + var(--scene-h) * 0.94); }
+.xmas-gift--right-1 { --size: 0.27; --base: 0.02; right: calc(2% + var(--right-inset) + var(--scene-h) * 0.5); }
+.xmas-gift--right-2 { --size: 0.2; --base: 0.07; right: calc(2% + var(--right-inset) + var(--scene-h) * 0.74); }
+.xmas-gift--right-3 { --size: 0.17; --base: 0.01; right: calc(2% + var(--right-inset) + var(--scene-h) * 0.7); }
+
+@media (max-width: 767px) {
+  .xmas-tree--right-back,
+  .xmas-gift--right-2,
+  .xmas-gift--left-2 {
+    display: none;
+  }
+}

@@ -1,0 +1,46 @@
+.ny-lights,
+.ny-lights__group {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ny-lights__group {
+  animation: ny-twinkle 4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.ny-light {
+  position: absolute;
+  width: var(--light-size);
+  height: var(--light-size);
+  margin: calc(var(--light-size) / -2) 0 0 calc(var(--light-size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf2 0 25%, #ffe9b0 50%, #e9b95a 100%);
+  box-shadow:
+    0 0 calc(var(--light-size) * 1.1) calc(var(--light-size) * 0.25) rgba(255, 222, 150, 0.7),
+    0 0 calc(var(--light-size) * 3) calc(var(--light-size) * 0.7) rgba(255, 205, 110, 0.25);
+}
+
+/* Four-pointed sparkle */
+.ny-lights--star .ny-light {
+  border-radius: 0;
+  background: #f6dfa6;
+  box-shadow: none;
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+}
+
+html:not(.dark) .ny-lights--star .ny-light {
+  background: #c8962f;
+}
+
+@keyframes ny-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-lights .ny-lights__group {
+    animation: none;
+  }
+}

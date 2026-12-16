@@ -1,0 +1,84 @@
+/*
+ * Lives inside <header>, which is already a positioned stacking context. z-index -1 therefore means
+ * "above the header's background, below every header control and label".
+ */
+.ny-header {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ny-garland {
+  position: absolute;
+  top: 0;
+  width: 480px;
+  height: 92px;
+  overflow: hidden;
+}
+
+.ny-tinsel {
+  display: block;
+}
+
+.ny-garland--left {
+  left: 0;
+}
+
+.ny-garland--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.ny-hanging {
+  position: absolute;
+  transform-origin: 50% 0;
+  animation: ny-sway 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes ny-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+.ny-party-hat {
+  position: absolute;
+  left: -20px;
+  top: -18px;
+  width: 25px;
+  height: auto;
+  pointer-events: none;
+  transform: rotate(-28deg);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+/* Below 1280px the controls move next to the title, so keep only the corners. */
+@media (max-width: 1279px) {
+  .ny-garland {
+    width: 250px;
+    -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
+    mask-image: linear-gradient(90deg, #000 80%, transparent);
+  }
+}
+
+/* Header padding shrinks from 32px to 16px here. */
+@media (max-width: 1023px) {
+  .ny-garland {
+    width: 170px;
+    height: 34px;
+  }
+
+  .ny-party-hat {
+    left: -13px;
+    top: -11px;
+    width: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-hanging {
+    animation: none;
+  }
+}

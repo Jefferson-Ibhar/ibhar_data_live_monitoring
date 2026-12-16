@@ -1,0 +1,59 @@
+.xmas-lights,
+.xmas-lights__group {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.xmas-lights__group {
+  animation: xmas-twinkle 4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.xmas-light {
+  position: absolute;
+  width: var(--light-size);
+  height: var(--light-size);
+  margin: calc(var(--light-size) / -2) 0 0 calc(var(--light-size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 0 22%, #ffd877 48%, #f0a526 100%);
+  box-shadow:
+    0 0 calc(var(--light-size) * 1.1) calc(var(--light-size) * 0.25) rgba(255, 190, 80, 0.75),
+    0 0 calc(var(--light-size) * 3) calc(var(--light-size) * 0.7) rgba(255, 170, 50, 0.28);
+}
+
+.xmas-lights--tree .xmas-lights__group {
+  animation-name: xmas-glow;
+}
+
+.xmas-lights--star .xmas-lights__group {
+  animation-name: xmas-star;
+}
+
+.xmas-lights--star .xmas-light {
+  background: #dbe8ff;
+  box-shadow: 0 0 4px 1px rgba(190, 215, 255, 0.45);
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  38% { opacity: 0.35; }
+  52% { opacity: 0.85; }
+  70% { opacity: 0.5; }
+}
+
+@keyframes xmas-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes xmas-star {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights .xmas-lights__group {
+    animation: none;
+  }
+}

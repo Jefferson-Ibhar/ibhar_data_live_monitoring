@@ -1,0 +1,22 @@
+/*
+ * Added to the dashboard's root element while a seasonal theme is on. Isolating it keeps the decorations'
+ * z-index: -1 inside the dashboard: above its background colour, below all of its content.
+ */
+.seasonal-theme-active {
+  position: relative;
+  isolation: isolate;
+}
+
+/*
+ * The KPI cards on the Live page are slightly see-through in dark mode, so a snowflake could look
+ * like a decimal point next to a number. Back them with the page's normal colour: the cards then
+ * look exactly as they do outside the season, and nothing shows through.
+ */
+.dark .seasonal-theme-active #live-kpi-section > * {
+  --tint: rgb(30 41 59 / 0.9);
+  background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(#020617, #020617);
+}
+.dark .seasonal-theme-active #live-kpi-section > .ring-rose-500\/20 { --tint: rgb(76 5 25 / 0.7); }
+.dark .seasonal-theme-active #live-kpi-section > .ring-amber-500\/20 { --tint: rgb(69 26 3 / 0.7); }
+.dark .seasonal-theme-active #live-kpi-section > .ring-emerald-500\/20 { --tint: rgb(2 44 34 / 0.7); }
+.dark .seasonal-theme-active #live-kpi-section > .ring-blue-500\/20 { --tint: rgb(23 37 84 / 0.7); }

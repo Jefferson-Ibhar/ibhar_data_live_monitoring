@@ -5,6 +5,10 @@ import { ThemeToggle } from '../common/ThemeToggle';
 import { TimeFilter } from '../common/TimeFilter';
 import { useMonitoring } from '../../hooks/useMonitoring';
 import { triggerTestEmergencyAlert } from '../alerts/EmergencyAlertModal';
+import { ChristmasHeaderDecor, SantaHat } from '../ChristmasTheme/ChristmasHeaderDecor';
+import { NewYearHeaderDecor, PartyHat } from '../NewYearTheme/NewYearHeaderDecor';
+import { useChristmasTheme } from '../../hooks/useChristmasTheme';
+import { useNewYearTheme } from '../../hooks/useNewYearTheme';
 import ibharLogo from '../../assets/IbharLogo.avif';
 
 // Greeting based on the current hour in IST, regardless of the viewer's own timezone.
@@ -29,6 +33,8 @@ export const Header: React.FC = () => {
     alerts
   } = useMonitoring();
 
+  const christmasActive = useChristmasTheme();
+  const newYearActive = useNewYearTheme() !== null;
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [greeting, setGreeting] = useState<string>(getIstGreeting);
 
@@ -64,6 +70,8 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b-2 border-slate-200 dark:border-slate-800 px-4 lg:px-8 py-4 transition-colors duration-300">
+      {christmasActive && <ChristmasHeaderDecor />}
+      {newYearActive && <NewYearHeaderDecor />}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Left Greeting & Branding */}
         <div>
@@ -79,7 +87,9 @@ export const Header: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mt-1">
+          <div className={`flex items-center gap-3 mt-1${christmasActive || newYearActive ? ' relative' : ''}`}>
+            {christmasActive && <SantaHat />}
+            {newYearActive && <PartyHat />}
             <img
               src={ibharLogo}
               alt="Ibhar Logo"
