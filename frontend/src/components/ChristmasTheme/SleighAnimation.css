@@ -1,5 +1,5 @@
 /*
- * The sleigh crosses in 30.9s: 11.45s to the middle, an 8s stop while Santa waves, then 11.45s on.
+ * The sleigh rides across without stopping while Santa waves.
  */
 .xmas-sleigh {
   position: absolute;
@@ -7,7 +7,7 @@
   bottom: calc(var(--scene-h) * 0.13);
   height: calc(var(--scene-h) * 0.4);
   aspect-ratio: 560 / 160;
-  animation: xmas-sleigh-ride 30.9s linear infinite;
+  animation: xmas-sleigh-ride 23s linear infinite;
   will-change: transform;
 }
 
@@ -19,9 +19,8 @@
 }
 
 @keyframes xmas-sleigh-ride {
-  0% { transform: translate3d(-100%, 0, 0); }
-  37.1%, 62.9% { transform: translate3d(calc(50vw - 40px - 50%), 0, 0); }
-  100% { transform: translate3d(100vw, 0, 0); }
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(100vw, 0, 0); }
 }
 
 /* Reindeer bound along, each a little out of step with the others. */

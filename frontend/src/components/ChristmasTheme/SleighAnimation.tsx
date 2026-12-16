@@ -27,8 +27,8 @@ const Reindeer: React.FC<{ x: number; y: number; far?: boolean; redNose?: boolea
 );
 
 /**
- * Santa's sleigh travelling along the snow line with the reindeer bounding ahead. Halfway across it
- * stops while Santa stands and waves. CSS animations only, no JavaScript.
+ * Santa's sleigh travelling along the snow line with the reindeer bounding ahead, while
+ * Santa stands and waves. CSS animations only, no JavaScript.
  */
 export const SleighAnimation: React.FC = React.memo(() => (
   <div className="xmas-sleigh">
