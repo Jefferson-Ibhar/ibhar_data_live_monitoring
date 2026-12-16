@@ -55,26 +55,36 @@ html:not(.dark) .ny-skyline {
   box-shadow: 0 -2px 14px rgba(240, 196, 100, 0.35);
 }
 
+/*
+ * Small, to the right of centre. On the live page useGreetingPlacement centres it under the
+ * Critical Attention card instead.
+ */
 .ny-greeting {
+  --greeting-x: 0.65;
   position: absolute;
-  left: var(--left-inset);
-  right: var(--right-inset);
-  bottom: calc(var(--scene-h) * 0.2);
+  left: calc(var(--left-inset) + var(--scene-w) * var(--greeting-x));
+  transform: translateX(-50%);
+  bottom: calc(var(--scene-h) * 0.22);
   font-family: 'Playfair Display', Georgia, serif;
   font-weight: 700;
   font-variant-numeric: lining-nums;
   /* Limited by height on wide screens and by width on narrow ones; leaves room for the gifts. */
-  font-size: min(calc(var(--scene-h) * 0.3), calc(var(--scene-w) * 0.043));
+  font-size: min(calc(var(--scene-h) * 0.15), calc(var(--scene-w) * 0.024));
   line-height: 1.2;
   letter-spacing: 0.05em;
   text-align: center;
   white-space: nowrap;
 }
 
-/* Narrow area: the greeting rises above the gifts instead of standing between them. */
+/* Narrow area, or gifts in the way: the greeting rises above the gifts instead of standing between them. */
+.ny-greeting[data-raised] {
+  bottom: calc(var(--scene-h) * 0.6);
+}
+
 .ny-bottom[data-compact] .ny-greeting {
-  bottom: calc(var(--scene-h) * 0.58);
-  font-size: min(calc(var(--scene-h) * 0.2), calc(var(--scene-w) * 0.07));
+  --greeting-x: 0.5;
+  bottom: calc(var(--scene-h) * 0.6);
+  font-size: min(calc(var(--scene-h) * 0.13), calc(var(--scene-w) * 0.045));
 }
 
 /* Darkens the skyline behind the letters, and glows gently. */
@@ -123,11 +133,47 @@ html:not(.dark) .ny-greeting::before {
   position: absolute;
   left: 0;
   top: 0;
-  background: linear-gradient(180deg, #fffbe8 18%, #fbdc8a 40%, #e0a63c 54%, #fff0bd 62%, #d1942c 82%);
+  /* A band of light sweeps across the gold every few seconds. */
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 160% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fffbe8 18%, #fbdc8a 40%, #e0a63c 54%, #fff0bd 62%, #d1942c 82%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   text-shadow: none;
+  animation: ny-text-shine 4.5s ease-in-out infinite;
+}
+
+@keyframes ny-text-shine {
+  0% { background-position: 160% 0, 0 0; }
+  45%, 100% { background-position: -60% 0, 0 0; }
+}
+
+/* Twinkling four-pointed stars around the greeting. */
+.ny-sparkle {
+  position: absolute;
+  width: 0.42em;
+  aspect-ratio: 1;
+  margin: -0.21em 0 0 -0.21em;
+  background: radial-gradient(circle, #fffdf2 0 18%, #ffe08a 40%, #e8a93a 75%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: ny-sparkle 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ny-sparkle:nth-of-type(1) { top: -18%; left: 3%; animation-delay: 0s; }
+.ny-sparkle:nth-of-type(2) { top: -32%; left: 27%; width: 0.3em; animation-delay: -1.9s; }
+.ny-sparkle:nth-of-type(3) { top: -22%; left: 55%; width: 0.52em; animation-delay: -0.7s; }
+.ny-sparkle:nth-of-type(4) { top: -30%; left: 84%; animation-delay: -2.3s; }
+.ny-sparkle:nth-of-type(5) { top: 30%; left: 101%; width: 0.34em; animation-delay: -1.2s; }
+.ny-sparkle:nth-of-type(6) { top: 112%; left: 72%; width: 0.36em; animation-delay: -0.3s; }
+.ny-sparkle:nth-of-type(7) { top: 118%; left: 40%; width: 0.28em; animation-delay: -1.6s; }
+.ny-sparkle:nth-of-type(8) { top: 108%; left: 12%; width: 0.38em; animation-delay: -0.9s; }
+
+@keyframes ny-sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(90deg); }
 }
 
 @keyframes ny-text-glow {
@@ -142,7 +188,28 @@ html:not(.dark) .ny-greeting::before {
   bottom: calc(var(--scene-h) * var(--base));
 }
 
-.ny-gift { aspect-ratio: 110 / 112; }
+/* The gifts dance: a hop and a sway, each one a little out of step. */
+.ny-gift {
+  aspect-ratio: 110 / 112;
+  transform-origin: 50% 100%;
+  animation: ny-gift-dance 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ny-gift--l2,
+.ny-gift--r2 { animation-delay: -0.4s; }
+.ny-gift--l3,
+.ny-gift--r3 { animation-delay: -0.8s; animation-duration: 1.4s; }
+.ny-gift--r1 { animation-delay: -1.2s; }
+
+@keyframes ny-gift-dance {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  12% { transform: translateY(0) rotate(0deg) scale(1.06, 0.92); }
+  30% { transform: translateY(-14%) rotate(-7deg) scale(0.97, 1.04); }
+  50% { transform: translateY(0) rotate(0deg) scale(1.04, 0.95); }
+  68% { transform: translateY(-10%) rotate(7deg) scale(0.98, 1.03); }
+  86% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+}
 .ny-gift--l1 { --size: 0.5; --base: 0.06; left: calc(1.5% + var(--left-inset) + var(--scene-h) * 0.1); }
 .ny-gift--l2 { --size: 0.35; --base: 0.02; left: calc(1.5% + var(--left-inset) + var(--scene-h) * 0.5); }
 .ny-gift--l3 { --size: 0.25; --base: 0; left: calc(1.5% + var(--left-inset) - var(--scene-h) * 0.02); }
@@ -171,5 +238,19 @@ html:not(.dark) .ny-greeting::before {
   .ny-greeting__halo {
     animation: none;
     opacity: 0.7;
+  }
+
+  .ny-greeting__text::after {
+    animation: none;
+  }
+
+  .ny-gift {
+    animation: none;
+  }
+
+  .ny-sparkle {
+    animation: none;
+    opacity: 0.8;
+    transform: scale(0.7);
   }
 }

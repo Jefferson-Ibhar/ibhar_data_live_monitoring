@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef, type RefObject } from 'react';
 import { createRandom } from '../seasonal/artwork';
 import { GiftBox, type GiftColors } from '../seasonal/GiftBox';
 import { Ornament, OrnamentDefs } from '../seasonal/Ornament';
@@ -60,6 +60,9 @@ const SKYLINE = (() => {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
 
+/** Positioned and timed in NewYearBottomDecor.css (.ny-sparkle:nth-child). */
+const SPARKLES = Array.from({ length: 8 });
+
 const StandingStar: React.FC<{ className: string }> = ({ className }) => (
   <svg className={`ny-prop ny-star ${className}`} viewBox="-52 -54 104 104">
     <ellipse cx="2" cy="42" rx="34" ry="5" fill="#000" opacity=".35" />
@@ -79,10 +82,73 @@ const Baubles: React.FC<{ side: 'left' | 'right' }> = ({ side }) => (
   </svg>
 );
 
+/** Heading of the card the greeting stands under, when the page has one. */
+const ANCHOR_HEADING = 'critical attention';
+
+/**
+ * Centres the greeting under the Critical Attention card, and lifts it above the gifts when they
+ * would overlap. Pages without that card keep the position from the stylesheet. Runs at most once
+ * per frame, and only when the page or the window changes.
+ */
+const useGreetingPlacement = (scene: RefObject<HTMLDivElement | null>, greeting: RefObject<HTMLDivElement | null>) => {
+  useLayoutEffect(() => {
+    const root = scene.current;
+    const text = greeting.current;
+    const main = root?.parentElement?.querySelector('main');
+    if (!root || !text || !main) return;
+
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const heading = Array.from(main.querySelectorAll('h2')).find(
+        (h) => h.textContent?.trim().toLowerCase() === ANCHOR_HEADING,
+      );
+      const card = heading?.closest('.rounded-2xl');
+      const box = root.getBoundingClientRect();
+      if (!card || !box.width) {
+        text.style.removeProperty('left');
+        text.removeAttribute('data-raised');
+        return;
+      }
+      const { left, right } = card.getBoundingClientRect();
+      const half = text.offsetWidth / 2;
+      const centre = Math.min(Math.max((left + right) / 2 - box.left, half), box.width - half);
+      text.style.left = `${Math.round(centre)}px`;
+
+      const textLeft = box.left + centre - half;
+      const textRight = box.left + centre + half;
+      const overlapsGift = Array.from(root.querySelectorAll('.ny-gift')).some((gift) => {
+        const g = gift.getBoundingClientRect();
+        return g.width > 0 && g.right > textLeft && g.left < textRight;
+      });
+      text.toggleAttribute('data-raised', overlapsGift);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+
+    place();
+    const sizes = new ResizeObserver(schedule);
+    sizes.observe(root);
+    sizes.observe(main);
+    const content = new MutationObserver(schedule);
+    content.observe(main, { childList: true, subtree: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      content.disconnect();
+      window.removeEventListener('resize', schedule);
+    };
+  }, [scene, greeting]);
+};
+
 /** Celebration scene along the bottom edge of the dashboard. */
 export const NewYearBottomDecor: React.FC<{ year: number }> = React.memo(({ year }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const greetingRef = useRef<HTMLDivElement>(null);
   useFreeSpaceFit(ref);
+  useGreetingPlacement(ref, greetingRef);
   const greeting = `HAPPY NEW YEAR ${year}`;
 
   return (
@@ -90,11 +156,14 @@ export const NewYearBottomDecor: React.FC<{ year: number }> = React.memo(({ year
       <Fireworks />
       <div className="ny-skyline" style={{ backgroundImage: SKYLINE }} />
       <div className="ny-floor" />
-      <div className="ny-greeting">
+      <div ref={greetingRef} className="ny-greeting">
         <div className="ny-greeting__halo" />
         <span className="ny-greeting__text" data-text={greeting}>
           {greeting}
         </span>
+        {SPARKLES.map((_, i) => (
+          <span key={i} className="ny-sparkle" />
+        ))}
       </div>
       <GiftBox id="ny-gift-l1" className="ny-prop ny-gift ny-gift--l1" colors={GIFTS.gold} shadow="#000" />
       <GiftBox id="ny-gift-l2" className="ny-prop ny-gift ny-gift--l2" colors={GIFTS.navy} shadow="#000" />
