@@ -124,7 +124,7 @@ const SPARKLES = (() => {
   return Array.from({ length: 90 }, () => `M${(random() * 1840).toFixed(0)} ${(58 + random() * 60).toFixed(0)}h.1`).join('');
 })();
 
-/** The back hills sit behind the sleigh; the front hills hide its runners in the snow. */
+/** Distant hills behind the trees; the sleigh rides in front of the whole scene. */
 const BackHills: React.FC = () => (
   <svg className="xmas-hills xmas-hills--back" viewBox="0 0 1840 120" preserveAspectRatio="none">
     <path d="M0 52C150 12 330 8 520 40s330 34 520 2 330-34 500-8 220 24 300 4v82H0Z" fill="url(#xmas-hill-far)" />
@@ -209,7 +209,6 @@ export const ChristmasBottomDecor: React.FC = React.memo(() => {
       <Tree className="xmas-tree--far-2" />
       <Tree className="xmas-tree--far-3" />
       <Tree className="xmas-tree--far-4" />
-      <SleighAnimation />
       <FrontHills />
       <Tree className="xmas-tree--left" detailed />
       <Tree className="xmas-tree--right-back" detailed />
@@ -220,6 +219,7 @@ export const ChristmasBottomDecor: React.FC = React.memo(() => {
       <GiftBox id="xmas-gift-right-2" className="xmas-prop xmas-gift xmas-gift--right-2" colors={GIFTS.green} />
       <GiftBox id="xmas-gift-right-3" className="xmas-prop xmas-gift xmas-gift--right-3" colors={GIFTS.gold} />
       <Snowman />
+      <SleighAnimation />
     </div>
   );
 });
