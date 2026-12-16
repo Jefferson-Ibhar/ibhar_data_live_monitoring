@@ -1,13 +1,14 @@
 /*
- * --scene-h, --scene-w and --right-inset describe the free area under the page content and are set
- * by useFreeSpaceFit. Everything is sized from them, so the scene scales as one picture.
- * Absolute (not fixed) so it stays below long pages instead of scrolling behind their text.
+ * --scene-h, --scene-w and the insets describe the area chosen for the scene and are set by
+ * useFreeSpaceFit. Everything is sized from them, so the scene scales as one picture.
+ * Fixed to the bottom of the screen, behind all page content.
  */
 .ny-bottom {
   --scene-h: 0px;
   --scene-w: 100vw;
+  --left-inset: 0px;
   --right-inset: 0px;
-  position: absolute;
+  position: fixed;
   left: 0;
   right: 0;
   bottom: 64px; /* mobile navigation bar */
@@ -56,7 +57,7 @@ html:not(.dark) .ny-skyline {
 
 .ny-greeting {
   position: absolute;
-  left: 0;
+  left: var(--left-inset);
   right: var(--right-inset);
   bottom: calc(var(--scene-h) * 0.2);
   font-family: 'Playfair Display', Georgia, serif;
@@ -68,6 +69,12 @@ html:not(.dark) .ny-skyline {
   letter-spacing: 0.05em;
   text-align: center;
   white-space: nowrap;
+}
+
+/* Narrow area: the greeting rises above the gifts instead of standing between them. */
+.ny-bottom[data-compact] .ny-greeting {
+  bottom: calc(var(--scene-h) * 0.58);
+  font-size: min(calc(var(--scene-h) * 0.2), calc(var(--scene-w) * 0.07));
 }
 
 /* Darkens the skyline behind the letters, and glows gently. */
@@ -136,19 +143,19 @@ html:not(.dark) .ny-greeting::before {
 }
 
 .ny-gift { aspect-ratio: 110 / 112; }
-.ny-gift--l1 { --size: 0.5; --base: 0.06; left: calc(1.5% + var(--scene-h) * 0.1); }
-.ny-gift--l2 { --size: 0.35; --base: 0.02; left: calc(1.5% + var(--scene-h) * 0.5); }
-.ny-gift--l3 { --size: 0.25; --base: 0; left: calc(1.5% - var(--scene-h) * 0.02); }
+.ny-gift--l1 { --size: 0.5; --base: 0.06; left: calc(1.5% + var(--left-inset) + var(--scene-h) * 0.1); }
+.ny-gift--l2 { --size: 0.35; --base: 0.02; left: calc(1.5% + var(--left-inset) + var(--scene-h) * 0.5); }
+.ny-gift--l3 { --size: 0.25; --base: 0; left: calc(1.5% + var(--left-inset) - var(--scene-h) * 0.02); }
 .ny-gift--r1 { --size: 0.5; --base: 0.06; right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.1); }
 .ny-gift--r2 { --size: 0.35; --base: 0.02; right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.5); }
 .ny-gift--r3 { --size: 0.25; --base: 0; right: calc(1.5% + var(--right-inset) - var(--scene-h) * 0.02); }
 
 .ny-star { aspect-ratio: 1; }
-.ny-star--left { --size: 0.2; --base: 0.02; left: calc(1.5% + var(--scene-h) * 0.83); }
+.ny-star--left { --size: 0.2; --base: 0.02; left: calc(1.5% + var(--left-inset) + var(--scene-h) * 0.83); }
 .ny-star--right { --size: 0.2; --base: 0.02; right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.83); }
 
 .ny-baubles { --size: 0.14; --base: 0; aspect-ratio: 120 / 62; }
-.ny-baubles--left { left: calc(1.5% + var(--scene-h) * 0.26); }
+.ny-baubles--left { left: calc(1.5% + var(--left-inset) + var(--scene-h) * 0.26); }
 .ny-baubles--right { right: calc(1.5% + var(--right-inset) + var(--scene-h) * 0.26); }
 
 @media (max-width: 767px) {

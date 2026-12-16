@@ -13,7 +13,7 @@
   height: 0;
 }
 
-.ny-firework--left { left: calc(var(--scene-h) * var(--x)); }
+.ny-firework--left { left: calc(var(--left-inset) + var(--scene-h) * var(--x)); }
 .ny-firework--right { right: calc(var(--right-inset) + var(--scene-h) * var(--x)); }
 
 .ny-rocket,
