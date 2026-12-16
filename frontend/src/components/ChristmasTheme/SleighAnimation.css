@@ -4,7 +4,7 @@
   bottom: calc(var(--scene-h) * 0.13);
   height: calc(var(--scene-h) * 0.34);
   aspect-ratio: 560 / 136;
-  animation: xmas-sleigh-ride 80s linear infinite;
+  animation: xmas-sleigh-ride 64s linear infinite;
   will-change: transform;
 }
 

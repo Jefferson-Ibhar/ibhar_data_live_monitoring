@@ -68,6 +68,23 @@ const GIFTS = {
   green: { left: '#1f7a4c', mid: '#0d4a2c', right: '#072c1a', top: '#3fa06c', ribbon: '#eec058', shade: '#a87418' },
 } satisfies Record<string, GiftColors>;
 
+/**
+ * Shaded with layered solid circles, lit from the top left. Some kiosk browsers (Android WebView)
+ * drew the earlier gradient fill as transparent, which left the snowman dark.
+ */
+const SNOWBALL_SHADES: [offset: number, size: number, color: string][] = [
+  [0, 1, '#8aa3c6'],
+  [0.03, 0.95, '#b4c7e1'],
+  [0.08, 0.88, '#d6e2f1'],
+  [0.14, 0.76, '#eef4fb'],
+  [0.22, 0.56, '#ffffff'],
+];
+
+const Snowball: React.FC<{ cx: number; cy: number; r: number }> = ({ cx, cy, r }) =>
+  SNOWBALL_SHADES.map(([offset, size, color]) => (
+    <circle key={color} cx={cx - offset * r * 0.6} cy={cy - offset * r} r={r * size} fill={color} />
+  ));
+
 const Snowman: React.FC = () => (
   <svg className="xmas-prop xmas-snowman" viewBox="0 0 220 280">
     <ellipse cx="116" cy="264" rx="84" ry="11" fill="#33507a" opacity=".4" />
@@ -78,12 +95,11 @@ const Snowman: React.FC = () => (
     />
     <path d="M64 135C46 125 33 110 20 99M156 135c18-7 31-20 42-34" fill="none" stroke="#8a613c" strokeWidth="1.6" />
     {/* Body, with soft contact shadows between the snowballs */}
-    <circle cx="110" cy="204" r="64" fill="url(#xmas-snowball)" />
-    <circle cx="110" cy="204" r="63" fill="#fff" filter="url(#xmas-snow-grain)" opacity=".5" />
+    <Snowball cx={110} cy={204} r={64} />
     <ellipse cx="110" cy="164" rx="42" ry="13" fill="#6d88b0" opacity=".45" filter="url(#xmas-soft)" />
-    <circle cx="110" cy="130" r="47" fill="url(#xmas-snowball)" />
+    <Snowball cx={110} cy={130} r={47} />
     <ellipse cx="110" cy="102" rx="30" ry="10" fill="#6d88b0" opacity=".42" filter="url(#xmas-soft)" />
-    <circle cx="110" cy="72" r="35" fill="url(#xmas-snowball)" />
+    <Snowball cx={110} cy={72} r={35} />
     {/* Scarf */}
     <path d="M128 106c10 12 14 34 10 60l-20 2c2-22 0-42-8-58Z" fill="url(#xmas-scarf)" />
     <path d="m121 126 16-3M122 138l17-2M121 150l18-1" stroke="#f3d48a" strokeWidth="3" />
@@ -163,9 +179,6 @@ const SceneDefs: React.FC = () => (
       <radialGradient id="xmas-star" cx="42%" cy="38%" r="65%">
         <Stops colors={[[0, '#fffbe0'], [0.5, '#ffd25e'], [1, '#c8861a']]} />
       </radialGradient>
-      <radialGradient id="xmas-snowball" cx="36%" cy="28%" r="80%">
-        <Stops colors={[[0, '#ffffff'], [0.42, '#f1f6fc'], [0.74, '#c4d4e9'], [1, '#7f99bf']]} />
-      </radialGradient>
       <linearGradient id="xmas-scarf" x1="0" y1="0" x2="0" y2="1">
         <Stops colors={[[0, '#e5303a'], [0.5, '#bd1420'], [1, '#74091a']]} />
       </linearGradient>
@@ -186,11 +199,6 @@ const SceneDefs: React.FC = () => (
       </linearGradient>
       <filter id="xmas-soft" x="-30%" y="-60%" width="160%" height="220%">
         <feGaussianBlur stdDeviation="4" />
-      </filter>
-      <filter id="xmas-snow-grain">
-        <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" />
-        <feColorMatrix values="0 0 0 0 .42  0 0 0 0 .54  0 0 0 0 .72  0 0 0 1.5 -.75" />
-        <feComposite in2="SourceAlpha" operator="in" />
       </filter>
     </defs>
   </svg>
