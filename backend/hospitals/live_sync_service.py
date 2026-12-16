@@ -326,6 +326,55 @@ def aggregate_hospital_sync_details(
     }
 
 
+DEFAULT_IGNORE_ERROR_PATTERNS = "TEST-FAULT-"
+
+
+def get_ignore_error_patterns() -> List[str]:
+    """
+    Case-insensitive substrings; an error record containing any of them is ignored.
+    Configure with env IGNORE_ERROR_PATTERNS (comma separated). Set it to an empty
+    string to disable filtering. Default: "TEST-FAULT-".
+    """
+    raw = getattr(settings, "IGNORE_ERROR_PATTERNS", None)
+    if raw is None:
+        raw = os.getenv("IGNORE_ERROR_PATTERNS", DEFAULT_IGNORE_ERROR_PATTERNS)
+    if isinstance(raw, (list, tuple)):
+        items = [str(p) for p in raw]
+    else:
+        items = str(raw).split(",")
+    return [p.strip().lower() for p in items if p.strip()]
+
+
+def is_ignored_error_record(record: Dict[str, Any], patterns: Optional[List[str]] = None) -> bool:
+    """
+    True when the record is an error (ProcessStatus ERROR or ErrorText present) AND its
+    InsertSQL / UpdateSQL / GeneralSQL / ErrorText / any *key* field contains an ignore pattern.
+    Non-error records are never ignored.
+    """
+    pats = get_ignore_error_patterns() if patterns is None else patterns
+    if not pats:
+        return False
+    error_text = str(record.get("ErrorText") or "").strip()
+    proc_status = str(record.get("ProcessStatus") or "").strip().upper()
+    if not (proc_status == "ERROR" or (error_text and error_text.lower() != "null")):
+        return False
+    fields = [record.get(k) for k in ("InsertSQL", "UpdateSQL", "GeneralSQL", "ErrorText", "Message")]
+    fields += [v for k, v in record.items() if "key" in str(k).lower()]
+    haystack = " ".join(str(v) for v in fields if v).lower()
+    return any(p in haystack for p in pats)
+
+
+def filter_ignored_errors(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Drops ignored error records and logs one line with the number skipped."""
+    pats = get_ignore_error_patterns()
+    kept = [r for r in records if not (isinstance(r, dict) and is_ignored_error_record(r, pats))]
+    logger.info(
+        "Live sync error filter: skipped %d of %d records matching ignore patterns %s",
+        len(records) - len(kept), len(records), pats,
+    )
+    return kept
+
+
 DEFAULT_REQUEST_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
@@ -388,6 +437,9 @@ def fetch_hospital_sync_details(
             logger.warning(err)
             return False, None, err
 
+        # Single choke point: every dashboard/summary/health path reads records from here,
+        # so counts, badges and alerts never see the ignored test records.
+        data = filter_ignored_errors(data)
         return True, data, None
 
     except requests.exceptions.Timeout as e:

@@ -14,6 +14,7 @@ from hospitals.live_sync_service import (
     aggregate_per_data_structure,
     aggregate_hospital_sync_details,
     fetch_hospital_sync_details,
+    is_ignored_error_record,
     get_live_hospital_summary,
     get_live_dashboard,
 )
@@ -353,3 +354,63 @@ class LiveViewsAPITests(TestCase):
         self.assertTrue(response.data.get('success'))
         self.assertEqual(response.data['hospital_code'], 'HC2127')
         self.assertEqual(response.data['status'], 'healthy')
+
+
+class IgnoreErrorPatternTests(SimpleTestCase):
+    """Fault-injection records (TEST-FAULT-) must be dropped; real errors must stay."""
+
+    def _records(self):
+        now = timezone.now().strftime("%Y-%m-%dT%H:%M:%S")
+        return [
+            {
+                "HospitalCode": "HC1807", "HospitalName": "HAI Demo",
+                "DataStructureName": "PATIENT_ENCOUNTER", "ProcessStatus": "ERROR",
+                "ErrorText": "Violation of PRIMARY KEY constraint",
+                "InsertSQL": "INSERT INTO PATIENT_ENCOUNTER (EncounterId) VALUES ('TEST-FAULT-MXIS1UAV-4')",
+                "StartTime": now,
+            },
+            {
+                "HospitalCode": "HC1807", "HospitalName": "HAI Demo",
+                "DataStructureName": "PATIENT_ENCOUNTER", "ProcessStatus": "ERROR",
+                "ErrorText": "Violation of PRIMARY KEY constraint",
+                "InsertSQL": "INSERT INTO PATIENT_ENCOUNTER (EncounterId) VALUES ('ENC20266004')",
+                "StartTime": now,
+            },
+        ]
+
+    def _fetch(self, records):
+        resp = MagicMock(status_code=200)
+        resp.json.return_value = records
+        with patch("requests.get", return_value=resp):
+            return fetch_hospital_sync_details("HC1807", api_url="https://dummy/api", user_code="U")
+
+    def test_test_fault_error_skipped_and_real_error_kept(self):
+        ok, data, _ = self._fetch(self._records())
+        self.assertTrue(ok)
+        self.assertEqual(len(data), 1)
+        self.assertIn("ENC20266004", data[0]["InsertSQL"])
+
+    def test_counts_and_alerts_exclude_skipped(self):
+        _, data, _ = self._fetch(self._records())
+        agg = aggregate_hospital_sync_details("HC1807", data)
+        self.assertEqual(agg["error_count"], 1)
+        self.assertEqual(len(agg["latest_errors"]), 1)
+        self.assertNotIn("TEST-FAULT-", str(agg))
+
+    def test_filter_logs_skip_count(self):
+        with self.assertLogs("hospitals.live_sync_service", level="INFO") as cm:
+            self._fetch(self._records())
+        self.assertTrue(any("skipped 1 of 2" in m for m in cm.output))
+
+    def test_pattern_configurable_and_disableable(self):
+        with patch.dict("os.environ", {"IGNORE_ERROR_PATTERNS": "ENC2026"}):
+            _, data, _ = self._fetch(self._records())
+            self.assertEqual(len(data), 1)
+            self.assertIn("TEST-FAULT-", data[0]["InsertSQL"])
+        with patch.dict("os.environ", {"IGNORE_ERROR_PATTERNS": ""}):
+            _, data, _ = self._fetch(self._records())
+            self.assertEqual(len(data), 2)
+
+    def test_non_error_record_never_ignored(self):
+        rec = {"ProcessStatus": "SUCCESS", "GeneralSQL": "TEST-FAULT-X"}
+        self.assertFalse(is_ignored_error_record(rec, ["test-fault-"]))
