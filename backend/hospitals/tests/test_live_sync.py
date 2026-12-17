@@ -52,6 +52,8 @@ class LiveSyncUnitTests(SimpleTestCase):
         self.assertEqual(len(res["latest_errors"]), 0)
 
     # 2. ERROR record
+    # Clock frozen: extract_latest_errors drops errors older than 20 days vs timezone.now().
+    @patch("django.utils.timezone.now", lambda: datetime.datetime(2026, 8, 26, 16, 30, 0, tzinfo=datetime.timezone.utc))
     def test_single_error_record(self):
         records = [{
             "Code": "2",
@@ -267,6 +269,8 @@ class LiveSyncUnitTests(SimpleTestCase):
         self.assertEqual(res["completeness"], 0.75)
 
     # 15. Error extraction with sorting and exact error text
+    # Clock frozen: see note on test_single_error_record.
+    @patch("django.utils.timezone.now", lambda: datetime.datetime(2026, 8, 26, 16, 30, 0, tzinfo=datetime.timezone.utc))
     def test_error_extraction_preservation(self):
         records = [
             {"HospitalCode": "HC1", "DataStructureName": "A", "ErrorText": "Old error", "StartTime": "2026-08-26T12:00:00", "ProcessStatus": "ERROR"},
